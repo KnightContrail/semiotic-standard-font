@@ -9,8 +9,8 @@ Next:   scripts/build_pack_mono.py sets each master in a Cobb frame.
 The symbols follow the manner of the AIGA / U.S. DOT Symbol Signs (1974, 1979) and
 the National Park Service map symbols: solid silhouettes, plain geometry, few heavy
 parts, one idea per sign. All shapes are drawn here from scratch; none are copied
-from those sets. The high voltage arrow is the one exception: it follows the
-outline of its IEC symbol. The rules:
+from those sets. Two follow the
+outline of an official symbol: the high voltage arrow (IEC) and the skull (GHS). The rules:
 
   Field    100 x 100, artwork inside 6..94, optically centred.
   Mass     Solid shapes first. A line is used only where the thing is a line.
@@ -421,14 +421,27 @@ def reception():
 
 
 def toxic_gas():
-    # Skull and crossbones: the OSHA/GHS sign for acute toxicity.
-    skull = add(ellipse(50, 30, 30, 24), rect(35, 44, 65, 65, (0, 0, 4, 4)))
-    face = [ellipse(38.5, 32, 8, 8.5), ellipse(61.5, 32, 8, 8.5),
-            poly((50, 41), (55, 50), (45, 50)),
-            rect(42, 56, 45.5, 66), rect(54.5, 56, 58, 66)]
-    bone = add(rect(16, 71, 84, 81), *(disc(x, y, 6.5) for x in (13.5, 86.5) for y in (71, 81)))
-    bones = add(*(place(bone, turn=a, about=(50, 76)) for a in (14, -14)))
-    return add(cut(skull, *face), place(cut(bones, grow(skull, 4.5)), 0, -1.5))
+    # OSHA/GHS skull and crossbones (acute toxicity), filled in. The shapes follow
+    # the official outline drawing and are plotted in its own 1017-unit field.
+    skull = path("M513,218C560,218 592,235 620,262L655,293C668,305 669,320 664,338"
+                 "C660,358 650,374 638,392C641,405 643,420 641,434C639,456 626,464 604,478"
+                 "L604,524C598,562 545,586 513,592C481,586 428,562 422,524L422,478"
+                 "C400,464 387,456 385,434C383,420 385,405 388,392C376,374 366,358 362,338"
+                 "C357,320 358,305 371,293L406,262C434,235 466,218 513,218Z")
+    eye = path("M545,386L605,386C614,390 614,402 607,413C597,431 590,443 573,443"
+               "C551,443 533,420 533,403C533,393 538,388 545,386Z")
+    mirrored = pathops.Path()
+    eye.draw(TransformPen(mirrored.getPen(), (-1, 0, 0, 1, 1026, 0)))
+    nose = path("M513,444C522,444 529,451 533,463C538,478 547,482 547,491C547,500 538,503 527,502"
+                "L499,502C488,503 479,500 479,491C479,482 488,478 493,463C497,451 504,444 513,444Z")
+    jaw = line("M400,461L450,488C458,494 459,500 459,512C463,530 488,542 513,542"
+               "C538,542 563,530 567,512C567,500 568,494 576,488L626,461", 20)
+    bone = add(line("M300,438L726,618", 50), disc(313, 425, 30), disc(294, 462, 29),
+               disc(713, 631, 30), disc(732, 594, 29))
+    other = pathops.Path()
+    bone.draw(TransformPen(other.getPen(), (-1, 0, 0, 1, 1026, 0)))
+    sign = add(cut(skull, eye, mirrored, nose, jaw), cut(add(bone, other), grow(skull, 24)))
+    return place(sign, 50 - 513, 50 - 440, 0.1755, about=(513, 440))
 
 
 PACKS = {

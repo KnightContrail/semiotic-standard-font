@@ -197,8 +197,8 @@ and they looked weak beside Cobb's solid shapes in the same frame.
 - **Drawing rules:** solid silhouettes, one idea per sign, three line weights (12, 10, 7 on
   a 100-unit field), details cut out of the mass, 45° and 30/60° angles, and one standing
   human figure. The rules are listed at the top of the script.
-- **Own drawings:** the shapes are drawn from scratch and not copied from either set. The high voltage arrow is
-  the exception (see the standards note below).
+- **Own drawings:** the shapes are drawn from scratch and not copied from either set. Two are exceptions: the
+  high voltage arrow and the toxic gas skull follow official symbols (see below).
 - **Changed ideas**, where the old picture did not say its name: airlock is a hatch with a
   handwheel, atmosphere is moving air, comms is a handset, docking is a probe and port,
   oxygen is "O₂", water is a tap (a plain drop is already `ss-potable-water`), explosive is
@@ -207,7 +207,7 @@ and they looked weak beside Cobb's solid shapes in the same frame.
   keeps between frame and symbol. Park Service symbols fill their plate, and the smaller
   setting lost detail at 16px.
 - **Hazards follow OSHA HazCom / GHS conventions** where one exists: explosive bursts instead
-  of carrying a lit fuse, and toxic gas is a skull and crossbones. A gas mask was rejected
+  of carrying a lit fuse, and toxic gas is a skull and crossbones, filled in from the outline of the GHS symbol. A gas mask was rejected
   because it tells people to wear one. These icons are not compliant chemical labels: those
   need a black symbol on white in a red diamond frame (29 CFR 1910.1200, Appendix C).
 - **Published standards set the idea where one exists:** high voltage is the zigzag arrow of
