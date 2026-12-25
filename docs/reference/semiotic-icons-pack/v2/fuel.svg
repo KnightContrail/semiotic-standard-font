@@ -1,9 +1,3 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
-  <g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="square" stroke-linejoin="miter">
-
-    <rect x="30" y="20" width="40" height="60" rx="6"/>
-    <path d="M70 30c8 0 12 6 12 14v12"/>
-    <path d="M45 40c8 12 12 12 20 0"/>
-
-  </g>
+  <path fill="currentColor" d="M18 8H54C57.31 8 60 10.69 60 14V48.5H66Q75.5 48.5 75.5 58V74Q75.5 79.5 80 79.5Q84.5 79.5 84.5 74V52H79.5V34H81.05L69.53 22.47L74.47 17.53L90.95 34H91.5V74Q91.5 79.7 87.97 83.22Q84.7 86.5 80 86.5Q75.3 86.5 72.03 83.22Q68.5 79.7 68.5 74V58Q68.5 55.5 66 55.5H60V84H66V94H6V84H12V14C12 10.69 14.69 8 18 8ZM22 18V40H50V18Z"/>
 </svg>

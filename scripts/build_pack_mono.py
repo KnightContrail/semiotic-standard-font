@@ -1,7 +1,7 @@
 """
 build_pack_mono.py
-Turn the two Semiotic-inspired icon packs (stroked line art, CC BY 4.0,
-John M. Knight) into framed, filled glyph SVGs for the extended font.
+Turn the two icon packs (CC BY 4.0, John M. Knight; redrawn as solid symbols by
+scripts/draw_packs.py) into framed, filled glyph SVGs for the extended font.
 
 Source: docs/reference/semiotic-icons-pack/v1/*.svg  (18 icons)
         docs/reference/semiotic-icons-pack/v2/*.svg  (20 icons)
@@ -10,9 +10,9 @@ Output: svg/mono/pack/ss-{slug}.svg   (one nonzero-winding compound path)
 
 Steps per icon:
   1. Read every shape (line, polyline, polygon, rect with rx, circle, path)
-     with its transform, and stroke it the way the SVG asks
-     (width 8, square caps, miter joins) using skia-pathops.
-  2. Union the strokes into one filled outline.
+     with its transform. Fills are used as they are; anything stroked is
+     outlined the way the SVG asks, using skia-pathops.
+  2. Union the pieces into one filled outline.
   3. Scale the 100x100 art into the interior of a Cobb frame. DECISIONS.md
      requires every font glyph to carry the Cobb border; the frame is the
      same ring as the base glyphs (Cobb 001 geometry, 900x950).

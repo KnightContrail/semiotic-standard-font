@@ -1,0 +1,443 @@
+"""
+draw_packs.py
+Draws the master SVGs for icon packs v1 (18) and v2 (20).
+
+Output: docs/reference/semiotic-icons-pack/{v1,v2}/{name}.svg
+        (one filled path each, 100x100 viewBox, currentColor)
+Next:   scripts/build_pack_mono.py sets each master in a Cobb frame.
+
+The symbols follow the manner of the AIGA / U.S. DOT Symbol Signs (1974, 1979):
+solid silhouettes, plain geometry, one idea per sign. All shapes are drawn here
+from scratch; none are copied from that set. The rules:
+
+  Field    100 x 100, artwork inside 6..94, optically centred.
+  Mass     Solid shapes first. A line is used only where the thing is a line.
+  Weights  HEAVY 12, LINE 10, FINE 7. Nothing thinner than 6 carries meaning,
+           except the gaps inside the human figure.
+  Cuts     Interior detail is knocked out, CUT = 5 wide or more.
+  Angles   0, 45 and 90 degrees; 30 and 60 for triangles and six-fold forms.
+  Figure   One human figure (man()), scaled and turned, never redrawn.
+"""
+import math
+from pathlib import Path
+
+import pathops
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.svgLib.path import parse_path
+
+OUT = Path(__file__).resolve().parent.parent / "docs/reference/semiotic-icons-pack"
+HEAVY, LINE, FINE, CUT = 12, 10, 7, 5
+K = 0.5522847498
+
+
+# --- geometry -------------------------------------------------------------
+
+def path(d):
+    p = pathops.Path()
+    parse_path(d, p.getPen())
+    return p
+
+
+def add(*shapes):
+    out = pathops.Path()
+    for s in shapes:
+        out = pathops.op(out, s, pathops.PathOp.UNION)
+    return out
+
+
+def cut(shape, *holes):
+    return pathops.op(shape, add(*holes), pathops.PathOp.DIFFERENCE)
+
+
+def clip(a, b):
+    return pathops.op(a, b, pathops.PathOp.INTERSECTION)
+
+
+def rect(x0, y0, x1, y1, r=0):
+    """Rectangle by corners. r is one radius or (tl, tr, br, bl)."""
+    a, b, c, d = r if isinstance(r, tuple) else (r,) * 4
+    q = 1 - K
+    return path(
+        f"M{x0 + a},{y0}L{x1 - b},{y0}C{x1 - b * q},{y0} {x1},{y0 + b * q} {x1},{y0 + b}"
+        f"L{x1},{y1 - c}C{x1},{y1 - c * q} {x1 - c * q},{y1} {x1 - c},{y1}"
+        f"L{x0 + d},{y1}C{x0 + d * q},{y1} {x0},{y1 - d * q} {x0},{y1 - d}"
+        f"L{x0},{y0 + a}C{x0},{y0 + a * q} {x0 + a * q},{y0} {x0 + a},{y0}Z")
+
+
+def ellipse(cx, cy, rx, ry):
+    return path(
+        f"M{cx + rx},{cy}C{cx + rx},{cy + K * ry} {cx + K * rx},{cy + ry} {cx},{cy + ry}"
+        f"C{cx - K * rx},{cy + ry} {cx - rx},{cy + K * ry} {cx - rx},{cy}"
+        f"C{cx - rx},{cy - K * ry} {cx - K * rx},{cy - ry} {cx},{cy - ry}"
+        f"C{cx + K * rx},{cy - ry} {cx + rx},{cy - K * ry} {cx + rx},{cy}Z")
+
+
+def disc(cx, cy, r):
+    return ellipse(cx, cy, r, r)
+
+
+def ring(cx, cy, outer, inner):
+    return cut(disc(cx, cy, outer), disc(cx, cy, inner))
+
+
+def poly(*pts):
+    return path("M" + "L".join(f"{x},{y}" for x, y in pts) + "Z")
+
+
+def line(d, w=LINE, round_cap=False, round_join=False):
+    p = path(d)
+    p.stroke(w, pathops.LineCap.ROUND_CAP if round_cap else pathops.LineCap.BUTT_CAP,
+             pathops.LineJoin.ROUND_JOIN if round_join else pathops.LineJoin.MITER_JOIN, 6)
+    p.convertConicsToQuads()
+    return p
+
+
+def grow(shape, by):
+    """The shape plus a margin, for cutting an even gap around it."""
+    s = pathops.Path(shape)
+    s.stroke(by * 2, pathops.LineCap.BUTT_CAP, pathops.LineJoin.MITER_JOIN, 6)
+    s.convertConicsToQuads()
+    return add(shape, s)
+
+
+def place(shape, dx=0, dy=0, scale=1, turn=0, about=(50, 50)):
+    """Scale and rotate about a point (degrees, clockwise), then move."""
+    c, s = math.cos(math.radians(turn)) * scale, math.sin(math.radians(turn)) * scale
+    ax, ay = about
+    out = pathops.Path()
+    shape.draw(TransformPen(out.getPen(), (
+        c, s, -s, c, ax - c * ax + s * ay + dx, ay - s * ax - c * ay + dy)))
+    return out
+
+
+def spin(shape, n, about=(50, 50)):
+    return add(*(place(shape, turn=360 / n * i, about=about) for i in range(n)))
+
+
+# --- shared parts ---------------------------------------------------------
+
+def man(cx, top, height):
+    """Standing figure, 40 x 100 before scaling."""
+    fig = add(
+        disc(20, 8.5, 8.5),
+        rect(0, 20, 40, 34, (9, 9, 0, 0)),
+        rect(0, 28, 7.6, 59, (0, 0, 3.8, 3.8)),
+        rect(32.4, 28, 40, 59, (0, 0, 3.8, 3.8)),
+        rect(11, 28, 29, 60),
+        rect(11, 58, 18.4, 100, (0, 0, 3.7, 3.7)),
+        rect(21.6, 58, 29, 100, (0, 0, 3.7, 3.7)))
+    k = height / 100
+    return place(fig, cx - 20 * k, top, k, about=(0, 0))
+
+
+def arrow_up():
+    """45-degree arrow, stem and arms of equal weight, ends cut square."""
+    w = 16
+    tip = 6 + w / math.sqrt(2)
+    return add(line(f"M17,{tip + 33}L50,{tip}L83,{tip + 33}", w),
+               rect(50 - w / 2, tip, 50 + w / 2, 94))
+
+
+def lift_arrow(x):
+    """Small solid arrow for the two gravity signs."""
+    return add(rect(x - 4, 38, x + 4, 72), poly((x - 12, 43), (x + 12, 43), (x, 26)))
+
+
+def triangle():
+    """Warning plate: equilateral, corners just broken."""
+    t = poly((50, 14), (90, 83), (10, 83))
+    return add(t, line("M50,14L90,83L10,83Z", 8, round_join=True))
+
+
+def bolt():
+    return poly((60, 6), (22, 56), (46, 56), (38, 94), (78, 40), (53, 40))
+
+
+def flame():
+    return path("M54,6C58,24 82,36 82,62C82,81 68,94 50,94C32,94 18,81 18,63"
+                "C18,50 25,41 32,32C33,40 36,45 41,47C39,31 43,16 54,6Z")
+
+
+def drop(cx, top, r, height):
+    """Pointed top meeting a circle of radius r on its tangents."""
+    cy = top + height - r
+    a = math.acos(r / (cy - top))
+    dx, dy = r * math.sin(a), r * math.cos(a)
+    return add(disc(cx, cy, r), poly((cx, top), (cx + dx, cy - dy), (cx - dx, cy - dy)))
+
+
+def snowflake(w, reach, barb, at):
+    s = barb * math.sin(math.radians(60))
+    c = barb * math.cos(math.radians(60))
+    y = 50 - at
+    arm = add(line(f"M50,50L50,{50 - reach}", w),
+              line(f"M{50 - s},{y - c}L50,{y}L{50 + s},{y - c}", w))
+    return spin(arm, 6)
+
+
+# --- pack v1 --------------------------------------------------------------
+
+def airlock():
+    door = add(rect(20, 6, 88, 94, 34), rect(10, 27, 28, 39), rect(10, 61, 28, 73))
+    wheel = add(ring(54, 50, 26, 18), spin(rect(51, 26, 57, 50), 3, (54, 50)), disc(54, 50, 8))
+    return cut(door, wheel)
+
+
+def atmosphere():
+    return add(
+        line("M8,36L56,36C64,36 69,31 69,24C69,17 64,12 57,12C51,12 47,15 45,20", LINE),
+        line("M8,54L78,54C85,54 89,49 89,43C89,37 85,32 79,32", LINE),
+        line("M8,72L62,72C69,72 73,76 73,81C73,87 69,90 63,90C58,90 55,88 53,84", LINE))
+
+
+def comms():
+    handset = add(line("M40,14C10,28 10,72 40,86", 15),
+                  place(rect(30, 6, 48, 34, 3), turn=-24, about=(39, 20)),
+                  place(rect(30, 66, 48, 94, 3), turn=24, about=(39, 80)))
+    wedge = poly((40, 50), (110, -20), (110, 120))
+    waves = add(ring(40, 50, 32, 23), ring(40, 50, 50, 41))
+    return add(handset, clip(waves, wedge))
+
+
+def coolant():
+    return cut(drop(50, 4, 32, 90),
+               place(snowflake(7.5, 34, 12, 18), 0, 12, 0.68))
+
+
+def docking():
+    probe = add(rect(6, 18, 28, 82), poly((28, 34), (40, 34), (56, 45), (56, 55), (40, 66), (28, 66)))
+    port = cut(rect(40, 18, 94, 82), grow(probe, 7))
+    return add(probe, port)
+
+
+def electrical():
+    return bolt()
+
+
+def eva():
+    helmet = cut(rect(33, 5, 67, 36, 14), rect(39, 14, 61, 27, 6))
+    pack = rect(27, 40, 73, 46, (6, 6, 0, 0))
+    suit = add(pack, rect(18, 44, 82, 56, (10, 10, 0, 0)),
+               rect(18, 54, 29, 73, (0, 0, 5.5, 5.5)), rect(71, 54, 82, 73, (0, 0, 5.5, 5.5)),
+               rect(34, 44, 66, 72), rect(34, 66, 47.5, 95, (0, 0, 3, 3)),
+               rect(52.5, 66, 66, 95, (0, 0, 3, 3)))
+    return add(helmet, cut(suit, rect(41, 51, 59, 58)))
+
+
+def fire():
+    inner = path("M51,52C54,61 63,65 63,75C63,83 57,88 50,88C43,88 37,83 37,75C37,66 47,62 51,52Z")
+    return cut(flame(), inner)
+
+
+def food():
+    fork = add(rect(18, 6, 24, 34), rect(29.5, 6, 35.5, 34), rect(41, 6, 47, 34),
+               rect(18, 30, 47, 46, (0, 0, 12, 12)), rect(27, 40, 38, 94, (0, 0, 5, 5)))
+    knife = add(path("M66,6C78,10 82,26 82,54L66,54Z"), rect(66, 50, 77, 94, (0, 0, 5, 5)))
+    return add(fork, knife)
+
+
+def hazard():
+    mark = add(poly((44, 33), (56, 33), (53.5, 60), (46.5, 60)), disc(50, 70.5, 5.8))
+    return cut(triangle(), mark)
+
+
+def ladder():
+    return add(rect(22, 6, 33, 94), rect(67, 6, 78, 94),
+               *(rect(30, y, 70, y + 9) for y in (15, 35.5, 56, 76.5)))
+
+
+def medbay():
+    return add(rect(37, 11, 63, 89), rect(11, 37, 89, 63))
+
+
+def no_gravity():
+    # Counterpart of gravity(): arrows reversed, the same figure off the floor.
+    return add(place(man(50, 6, 64), 0, 0, turn=24, about=(50, 38)), rect(8, 84, 92, 94),
+               lift_arrow(16), lift_arrow(84))
+
+
+def oxygen():
+    letter = cut(ellipse(36, 44, 30, 36), ellipse(36, 44, 16.5, 23.5))
+    two = line("M70,70C70,63 74,60 80,60C86,60 90,63 90,69C90,77 73,82 71,90L94,90", 8)
+    return add(letter, two)
+
+
+def reactor():
+    orbit = cut(ellipse(50, 50, 45, 18), ellipse(50, 50, 38.5, 11.5))
+    return add(spin(orbit, 3), disc(50, 50, 8))
+
+
+def stairs():
+    steps = poly((6, 94), (6, 84), (35, 84), (35, 71), (54, 71), (54, 58), (74, 58),
+                 (74, 45), (94, 45), (94, 94))
+    walker = add(disc(47, 11.5, 7.5),
+                 line("M44,26L41,42", 14, True),
+                 line("M42,43L57,48L57,63.5", 7.5, True, True),
+                 line("M40,43L33,60L24,75.5", 7.5, True, True),
+                 line("M47,25L55,36L65,37", 6, True, True),
+                 line("M40,25L30,33L27,44", 6, True, True))
+    return add(cut(steps, grow(walker, 3.5)), walker)
+
+
+def waste():
+    body = cut(poly((18, 30), (82, 30), (76, 94), (24, 94)),
+               poly((32, 40), (38, 40), (40, 84), (34.5, 84)), rect(47, 40, 53, 84),
+               poly((62, 40), (68, 40), (65.5, 84), (60, 84)))
+    return add(body, rect(12, 15, 88, 25), rect(38, 6, 62, 20))
+
+
+def water():
+    tap = add(rect(6, 30, 18, 62), rect(14, 36, 62, 56),
+              path("M56,36L64,36C78,36 86,44 86,58L86,64L66,64L66,60C66,57 64,56 61,56L56,56Z"),
+              rect(36, 18, 46, 40), rect(22, 8, 60, 19, 3))
+    return add(tap, drop(76, 69, 8.5, 25))
+
+
+# --- pack v2 --------------------------------------------------------------
+
+def biohazard():
+    def polar(r, k):
+        a = math.radians(-90 + 120 * k)
+        return r * math.cos(a), r * math.sin(a)
+    horns = add(*(disc(*polar(11, k), 15) for k in range(3)))
+    holes = [disc(*polar(15, k), 10.5) for k in range(3)]
+    slots = [place(rect(-2, -30, 2, -20), turn=120 * k, about=(0, 0)) for k in range(3)]
+    seams = [place(rect(-1, -7, 1, 0), turn=120 * k, about=(0, 0)) for k in range(3)]
+    body = cut(horns, disc(0, 0, 3.2), *holes, *slots, *seams)
+    inside = add(*(disc(*polar(15, k), 8.6) for k in range(3)))
+    band = clip(ring(0, 0, 14.5, 10.6), inside)
+    return place(add(body, band), 50, 54.5, 1.75, about=(0, 0))
+
+
+def cargo():
+    h, v = 38, 22           # half width and half height of the lid (30 degrees)
+    top = poly((50, 6), (50 + h, 6 + v), (50, 6 + 2 * v), (50 - h, 6 + v))
+    left = poly((50 - h, 6 + v), (50, 6 + 2 * v), (50, 94), (50 - h, 94 - v))
+    right = poly((50 + h, 6 + v), (50, 6 + 2 * v), (50, 94), (50 + h, 94 - v))
+    seams = line(f"M{50 - h},{6 + v}L50,{6 + 2 * v}L{50 + h},{6 + v}M50,{6 + 2 * v}L50,96", CUT)
+    tape = poly((64, 14.1), (74, 19.9), (36, 41.9), (26, 36.1))
+    return cut(add(top, left, right), seams, tape)
+
+
+def coffee():
+    cup = add(rect(14, 38, 72, 80, (0, 0, 20, 20)),
+              cut(rect(60, 43, 92, 69, 13), rect(66, 51, 84, 61, 5)))
+    steam = [line(f"M{x},32C{x - 9},24 {x + 9},16 {x},7", FINE) for x in (29, 43, 57)]
+    return add(cup, rect(8, 85, 78, 94), *steam)
+
+
+def crew_quarters():
+    return add(rect(6, 22, 17, 86), rect(6, 62, 94, 74), rect(83, 62, 94, 86),
+               disc(31, 46, 10), rect(46, 36, 94, 57, (12, 12, 0, 0)))
+
+
+def cryogenics():
+    return snowflake(8.5, 44, 14, 26)
+
+
+def direction_up():
+    return arrow_up()
+
+
+def direction_right():
+    return place(arrow_up(), turn=90)
+
+
+def direction_down():
+    return place(arrow_up(), turn=180)
+
+
+def direction_left():
+    return place(arrow_up(), turn=270)
+
+
+def engineering():
+    tooth = poly((41, 20), (43.5, 6), (56.5, 6), (59, 20))
+    return cut(add(disc(50, 50, 33), spin(tooth, 8)), disc(50, 50, 14))
+
+
+def explosive():
+    bomb = add(disc(39, 61, 33), place(rect(29, 22, 49, 36), turn=45, about=(39, 61)))
+    fuse = line("M62,38L69.5,30.5", FINE)
+    spark = poly(*((80 + r * math.cos(math.radians(22.5 * (i + 1))),
+                    20 + r * math.sin(math.radians(22.5 * (i + 1))))
+                   for i in range(16) for r in [(15, 6.5)[i % 2]]))
+    return add(bomb, fuse, spark)
+
+
+def flammable():
+    return cut(triangle(), place(flame(), 0, 8.5, 0.53))
+
+
+def fuel():
+    pump = cut(rect(12, 8, 60, 84, (6, 6, 0, 0)), rect(22, 18, 50, 40))
+    hose = line("M58,52L66,52C70,52 72,54 72,58L72,74C72,86 88,86 88,74L88,36L72,20", FINE)
+    return add(pump, rect(6, 84, 66, 94), hose, rect(79.5, 34, 91.5, 52))
+
+
+def gravity():
+    down = [place(lift_arrow(x), turn=180, about=(x, 49)) for x in (18, 82)]
+    return add(man(50, 6, 74), rect(8, 84, 92, 94), *down)
+
+
+def high_voltage():
+    return cut(triangle(), place(bolt(), 0, 9, 0.56))
+
+
+def laser():
+    rays = spin(rect(35.5, 18, 40.5, 50), 12, (38, 50))
+    return add(disc(38, 50, 13), rays, rect(38, 45, 94, 55))
+
+
+def power():
+    gap = rect(37, 0, 63, 46)
+    return add(cut(ring(50, 54, 40, 27), gap), rect(43.5, 6, 56.5, 52))
+
+
+def radiation():
+    blade = clip(ring(50, 50, 44, 15), poly((50, 50), (50 - 57.735, -50), (50 + 57.735, -50)))
+    return place(add(disc(50, 50, 9), spin(blade, 3)), turn=180, dy=-5)
+
+
+def reception():
+    clerk = add(disc(50, 19, 13), rect(26, 37, 74, 60, (17, 17, 0, 0)))
+    return add(clerk, rect(6, 60, 94, 71), rect(13, 76, 87, 94))
+
+
+def toxic_gas():
+    face = path("M50,6C74,6 86,22 86,42C86,58 78,66 70,72L30,72C22,66 14,58 14,42C14,22 26,6 50,6Z")
+    lenses = [disc(33, 39, 11.5), disc(67, 39, 11.5)]
+    filt = disc(50, 74, 20)
+    vents = [rect(40, y, 60, y + 5) for y in (66, 76)]
+    return add(cut(face, *lenses, disc(50, 74, 25)), cut(filt, *vents))
+
+
+PACKS = {
+    "v1": (airlock, atmosphere, comms, coolant, docking, electrical, eva, fire, food,
+           hazard, ladder, medbay, no_gravity, oxygen, reactor, stairs, waste, water),
+    "v2": (biohazard, cargo, coffee, crew_quarters, cryogenics, direction_down,
+           direction_left, direction_right, direction_up, engineering, explosive,
+           flammable, fuel, gravity, high_voltage, laser, power, radiation, reception,
+           toxic_gas),
+}
+
+
+def main():
+    for pack, icons in PACKS.items():
+        for draw in icons:
+            shape = pathops.simplify(draw(), fix_winding=True)
+            pen = SVGPathPen(None, ntos=lambda v: ("%.2f" % v).rstrip("0").rstrip("."))
+            shape.draw(pen)
+            (OUT / pack / f"{draw.__name__}.svg").write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" '
+                'width="100" height="100">\n'
+                f'  <path fill="currentColor" d="{pen.getCommands()}"/>\n</svg>\n',
+                encoding="utf-8")
+            x0, y0, x1, y1 = shape.bounds
+            flag = "" if min(x0, y0) >= 3.9 and max(x1, y1) <= 96.1 else "  OUTSIDE FIELD"
+            print(f"{pack}/{draw.__name__:16s} {x0:5.1f} {y0:5.1f} {x1:5.1f} {y1:5.1f}{flag}")
+
+
+if __name__ == "__main__":
+    main()
