@@ -201,10 +201,18 @@ and they looked weak beside Cobb's solid shapes in the same frame.
 - **Changed ideas**, where the old picture did not say its name: airlock is a hatch with a
   handwheel, atmosphere is moving air, comms is a handset, docking is a probe and port,
   oxygen is "O₂", water is a tap (a plain drop is already `ss-potable-water`), explosive is
-  a bomb, toxic gas is a gas mask.
+  a bursting casing, toxic gas is a skull and crossbones.
 - **Size in the frame:** the art is scaled 6.8× (was 6.4×), which leaves the 50-unit gap Cobb
   keeps between frame and symbol. Park Service symbols fill their plate, and the smaller
   setting lost detail at 16px.
+- **Hazards follow OSHA HazCom / GHS conventions** where one exists: explosive bursts instead
+  of carrying a lit fuse, and toxic gas is a skull and crossbones. A gas mask was rejected
+  because it tells people to wear one. These icons are not compliant chemical labels: those
+  need a black symbol on white in a red diamond frame (29 CFR 1910.1200, Appendix C).
+- **Published standards set the idea where one exists:** high voltage is the zigzag arrow of
+  ISO 7010 W012 / IEC 60417-5036 (`ss-electrical` keeps the plain bolt), flammable is a flame
+  on a line (W021), and the radiation trefoil uses the standard 1 : 1.5 : 5 radii. The
+  drawings are ours and are not certified safety signs.
 - **Warning triangles** are kept for hazard, flammable and high voltage only.
 - **Gravity pair:** `ss-gravity` and `ss-no-gravity` share one layout; the arrow reverses and
   the figure leaves the floor. A free-floating figure was rejected because it looked like

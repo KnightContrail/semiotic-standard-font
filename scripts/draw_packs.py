@@ -357,16 +357,22 @@ def engineering():
 
 
 def explosive():
-    bomb = add(disc(39, 61, 33), place(rect(29, 22, 49, 36), turn=45, about=(39, 61)))
-    fuse = line("M62,38L69.5,30.5", FINE)
-    spark = poly(*((80 + r * math.cos(math.radians(22.5 * (i + 1))),
-                    20 + r * math.sin(math.radians(22.5 * (i + 1))))
-                   for i in range(16) for r in [(15, 6.5)[i % 2]]))
-    return add(bomb, fuse, spark)
+    # A casing bursting open: blast wedges cut it and throw fragments clear.
+    c = (40, 60)
+
+    def ray(angle, r0, r1, half0, half1):
+        shape = poly((c[0] - half0, c[1] - r0), (c[0] + half0, c[1] - r0),
+                     (c[0] + half1, c[1] - r1), (c[0] - half1, c[1] - r1))
+        return place(shape, turn=angle, about=c)
+    casing = cut(disc(*c, 34), *(ray(a, 8, 40, 0, 8) for a in (5, 45, 85)))
+    blast = [ray(a, r0, r1, 1.5, 6) for a, r0, r1 in ((5, 26, 52), (45, 26, 66), (85, 26, 52))]
+    shards = [ray(a, 44, 58, 5, 3) for a in (25, 65)]
+    return add(casing, *blast, *shards)
 
 
 def flammable():
-    return cut(triangle(), place(flame(), 0, 8.5, 0.53))
+    # ISO 7010 W021: a flame standing on a line.
+    return cut(triangle(), place(flame(), 0, 0.5, 0.47), rect(31, 74.5, 69, 80))
 
 
 def fuel():
@@ -382,7 +388,10 @@ def gravity():
 
 
 def high_voltage():
-    return cut(triangle(), place(bolt(), 0, 9, 0.56))
+    # ISO 7010 W012: the zigzag, double-angled arrow of IEC 60417-5036.
+    flash = poly((51, 27), (39, 53), (51, 50), (46, 65), (41, 63.5), (44.5, 79.5),
+                 (57, 69), (52, 67.3), (62, 42.5), (50, 45.5), (58, 27))
+    return cut(triangle(), flash)
 
 
 def laser():
@@ -396,8 +405,11 @@ def power():
 
 
 def radiation():
-    blade = clip(ring(50, 50, 44, 15), poly((50, 50), (50 - 57.735, -50), (50 + 57.735, -50)))
-    return place(add(disc(50, 50, 9), spin(blade, 3)), turn=180, dy=-5)
+    # Standard trefoil: disc R, blades from 1.5R to 5R, 60 degrees each.
+    r = 8.8
+    blade = clip(ring(50, 50, 5 * r, 1.5 * r),
+                 poly((50, 50), (50 - 57.735, -50), (50 + 57.735, -50)))
+    return place(add(disc(50, 50, r), spin(blade, 3)), turn=180, dy=-5)
 
 
 def reception():
@@ -406,11 +418,14 @@ def reception():
 
 
 def toxic_gas():
-    face = path("M50,6C74,6 86,22 86,42C86,58 78,66 70,72L30,72C22,66 14,58 14,42C14,22 26,6 50,6Z")
-    lenses = [disc(33, 39, 11.5), disc(67, 39, 11.5)]
-    filt = disc(50, 74, 20)
-    vents = [rect(40, y, 60, y + 5) for y in (66, 76)]
-    return add(cut(face, *lenses, disc(50, 74, 25)), cut(filt, *vents))
+    # Skull and crossbones: the OSHA/GHS sign for acute toxicity.
+    skull = add(ellipse(50, 30, 30, 24), rect(35, 44, 65, 65, (0, 0, 4, 4)))
+    face = [ellipse(38.5, 32, 8, 8.5), ellipse(61.5, 32, 8, 8.5),
+            poly((50, 41), (55, 50), (45, 50)),
+            rect(42, 56, 45.5, 66), rect(54.5, 56, 58, 66)]
+    bone = add(rect(16, 71, 84, 81), *(disc(x, y, 6.5) for x in (13.5, 86.5) for y in (71, 81)))
+    bones = add(*(place(bone, turn=a, about=(50, 76)) for a in (14, -14)))
+    return add(cut(skull, *face), place(cut(bones, grow(skull, 4.5)), 0, -1.5))
 
 
 PACKS = {
