@@ -178,6 +178,31 @@ def snowflake(w, reach, barb, at):
     return spin(arm, 6)
 
 
+def skull_parts():
+    """GHS skull, filled in: silhouette and cut-outs. The shapes follow the official
+    outline drawing and are plotted in its own 1017-unit field."""
+    head = path("M513,218C560,218 592,235 620,262L655,293C668,305 669,320 664,338"
+                 "C660,358 650,374 638,392C641,405 643,420 641,434C639,456 626,464 604,478"
+                 "L604,524C598,562 545,586 513,592C481,586 428,562 422,524L422,478"
+                 "C400,464 387,456 385,434C383,420 385,405 388,392C376,374 366,358 362,338"
+                 "C357,320 358,305 371,293L406,262C434,235 466,218 513,218Z")
+    eye = path("M545,386L605,386C614,390 614,402 607,413C597,431 590,443 573,443"
+               "C551,443 533,420 533,403C533,393 538,388 545,386Z")
+    mirrored = pathops.Path()
+    eye.draw(TransformPen(mirrored.getPen(), (-1, 0, 0, 1, 1026, 0)))
+    nose = path("M513,444C522,444 529,451 533,463C538,478 547,482 547,491C547,500 538,503 527,502"
+                "L499,502C488,503 479,500 479,491C479,482 488,478 493,463C497,451 504,444 513,444Z")
+    jaw = line("M400,461L450,488C458,494 459,500 459,512C463,530 488,542 513,542"
+               "C538,542 563,530 567,512C567,500 568,494 576,488L626,461", 20)
+    return head, (eye, mirrored, nose, jaw)
+
+
+def skull():
+    """The skull alone, about 54 wide, centred in the field."""
+    head, holes = skull_parts()
+    return place(cut(head, *holes), 50 - 513, 50 - 405, 0.1755, about=(513, 405))
+
+
 # --- pack v1 --------------------------------------------------------------
 
 def airlock():
@@ -421,26 +446,13 @@ def reception():
 
 
 def toxic_gas():
-    # OSHA/GHS skull and crossbones (acute toxicity), filled in. The shapes follow
-    # the official outline drawing and are plotted in its own 1017-unit field.
-    skull = path("M513,218C560,218 592,235 620,262L655,293C668,305 669,320 664,338"
-                 "C660,358 650,374 638,392C641,405 643,420 641,434C639,456 626,464 604,478"
-                 "L604,524C598,562 545,586 513,592C481,586 428,562 422,524L422,478"
-                 "C400,464 387,456 385,434C383,420 385,405 388,392C376,374 366,358 362,338"
-                 "C357,320 358,305 371,293L406,262C434,235 466,218 513,218Z")
-    eye = path("M545,386L605,386C614,390 614,402 607,413C597,431 590,443 573,443"
-               "C551,443 533,420 533,403C533,393 538,388 545,386Z")
-    mirrored = pathops.Path()
-    eye.draw(TransformPen(mirrored.getPen(), (-1, 0, 0, 1, 1026, 0)))
-    nose = path("M513,444C522,444 529,451 533,463C538,478 547,482 547,491C547,500 538,503 527,502"
-                "L499,502C488,503 479,500 479,491C479,482 488,478 493,463C497,451 504,444 513,444Z")
-    jaw = line("M400,461L450,488C458,494 459,500 459,512C463,530 488,542 513,542"
-               "C538,542 563,530 567,512C567,500 568,494 576,488L626,461", 20)
+    # OSHA/GHS skull and crossbones (acute toxicity).
+    head, holes = skull_parts()
     bone = add(line("M300,438L726,618", 50), disc(313, 425, 30), disc(294, 462, 29),
                disc(713, 631, 30), disc(732, 594, 29))
     other = pathops.Path()
     bone.draw(TransformPen(other.getPen(), (-1, 0, 0, 1, 1026, 0)))
-    sign = add(cut(skull, eye, mirrored, nose, jaw), cut(add(bone, other), grow(skull, 24)))
+    sign = add(cut(head, *holes), cut(add(bone, other), grow(head, 24)))
     return place(sign, 50 - 513, 50 - 440, 0.1755, about=(513, 440))
 
 

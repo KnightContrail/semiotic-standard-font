@@ -68,7 +68,7 @@ npm run test:mono                   # Monochrome differentiation QA
 
 A second font that holds Cobb's originals, the Food & Dining set and the two
 Semiotic-inspired icon packs: 89 glyphs.
-The original `semiotic-standard` font is left as it was (Food & Dining only, U+E001–E010).
+The original `semiotic-standard` font holds Food & Dining only, at U+E001–E010.
 
 | Range | Glyphs |
 |-------|--------|
@@ -101,7 +101,19 @@ Build: `npm run build:font:extended`. It needs Python with `fonttools` and `skia
 
 Specimen: `preview/extended.html` (serve the repo root over HTTP; `file://` blocks the font).
 
-## Bitmap-to-SVG Pipeline (Food & Dining category)
+## Food & Dining Glyphs
+
+![Food & Dining icons, before and after the redraw](docs/images/food-dining-before-after.png)
+
+`scripts/draw_food.py` (`npm run draw:food`) draws the 16 glyphs in `svg/mono/extended/`, with
+the same rules and Cobb frame as the icon packs. Both fonts use them. Change a glyph in the
+script, not in the SVG. It needs `fonttools` and `skia-pathops`.
+
+## Bitmap-to-SVG Pipeline (retired)
+
+> The first Food & Dining glyphs were traced from bitmaps with the steps below. The redraw above
+> replaced them. Do not run steps 3 and 4: they overwrite the drawn glyphs in
+> `svg/mono/extended/`.
 
 Source icons are hand-drawn PNGs embedded in SVG wrappers in `from john/`. The full
 pipeline converts them to font-ready vector glyphs:

@@ -219,3 +219,21 @@ and they looked weak beside Cobb's solid shapes in the same frame.
 - **Gravity pair:** `ss-gravity` and `ss-no-gravity` share one layout; the arrow reverses and
   the figure leaves the floor. A free-floating figure was rejected because it looked like
   the running man on exit signs.
+
+## Food & Dining Redrawn (Decided Dec 2026)
+
+**The 16 traced Food & Dining glyphs were redrawn with the icon pack rules. Names, class names
+and codepoints are unchanged in both fonts.**
+
+Tracing from small bitmaps left straight facets where curves should be, and the square outer
+frame did not match the rounded Cobb frame of the other glyphs.
+
+- **Source of truth:** `scripts/draw_food.py`. This supersedes the tracer, crop, frame, double
+  border, winding and pipeline decisions above, which stay as a record. The hand-drawn originals
+  in `from john/` are untouched.
+- **Frame:** the same 900×950 rounded frame as every other glyph, so these are now slightly
+  narrower than before (advance 947 instead of 1000).
+- **Changed ideas:** allergen warning shows a peanut, because the exclamation mark was the same
+  sign as `ss-hazard`; contaminated is an apple with the GHS skull; fresh produce is an apple;
+  food heating is a pot on flames; organic waste is the `ss-waste` bin with a leaf; the two
+  rations are one pouch, marked with cutlery or a cross.
