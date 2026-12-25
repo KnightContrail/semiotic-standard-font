@@ -179,14 +179,15 @@ Food & Dining glyphs. The original `semiotic-standard` font is unchanged.**
   joins). skia-pathops `Path.stroke` turns each shape into a filled outline; strokes on
   transformed shapes are made in local space so the width follows the transform.
 - **Framed:** per the glyph-composition rule above, each icon is set in the same Cobb
-  frame as the base glyphs, the 100-unit art scaled 6.4× and centred in the frame interior.
+  frame as the base glyphs, the 100-unit art scaled and centred in the frame interior.
 - **Names:** pack names with hyphens. Seven clash with Cobb glyphs and get `-alt`:
   airlock, coffee, laser, direction-up/down/left/right.
 
 ## Icon Packs Redrawn as Solid Symbols (Decided Dec 2026)
 
 **All 38 pack icons were redrawn in the manner of the AIGA / U.S. DOT Symbol Signs
-(1974, 1979). Names, class names and codepoints are unchanged.**
+(1974, 1979) and the National Park Service map symbols. Names, class names and
+codepoints are unchanged.**
 
 The first versions were thin outline drawings. Many could not be read without their label,
 and they looked weak beside Cobb's solid shapes in the same frame.
@@ -196,12 +197,15 @@ and they looked weak beside Cobb's solid shapes in the same frame.
 - **Drawing rules:** solid silhouettes, one idea per sign, three line weights (12, 10, 7 on
   a 100-unit field), details cut out of the mass, 45° and 30/60° angles, and one standing
   human figure. The rules are listed at the top of the script.
-- **Own drawings:** the shapes are drawn from scratch and not copied from the DOT set.
+- **Own drawings:** the shapes are drawn from scratch and not copied from either set.
 - **Changed ideas**, where the old picture did not say its name: airlock is a hatch with a
   handwheel, atmosphere is moving air, comms is a handset, docking is a probe and port,
   oxygen is "O₂", water is a tap (a plain drop is already `ss-potable-water`), explosive is
   a bomb, toxic gas is a gas mask.
+- **Size in the frame:** the art is scaled 6.8× (was 6.4×), which leaves the 50-unit gap Cobb
+  keeps between frame and symbol. Park Service symbols fill their plate, and the smaller
+  setting lost detail at 16px.
 - **Warning triangles** are kept for hazard, flammable and high voltage only.
-- **Gravity pair:** `ss-gravity` and `ss-no-gravity` share one layout; the arrows reverse and
+- **Gravity pair:** `ss-gravity` and `ss-no-gravity` share one layout; the arrow reverses and
   the figure leaves the floor. A free-floating figure was rejected because it looked like
   the running man on exit signs.

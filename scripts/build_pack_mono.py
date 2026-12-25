@@ -43,8 +43,9 @@ START_CP = 0xE0B0
 VIEWBOX = (50, 50, 900, 950)
 FRAME_OUTER = (50, 50, 950, 1000, 100)   # x0, y0, x1, y1, corner radius
 FRAME_INNER = (150, 150, 850, 900, 50)
-# 100-unit art -> frame interior: 6.4x, centred in the 700x750 interior.
-ART_SCALE = 6.4
+# 100-unit art -> frame interior, centred in the 700x750 interior. The art spans
+# 6..94, so 6.8x leaves the 50-unit gap Cobb keeps between frame and symbol.
+ART_SCALE = 6.8
 ART_DX = 150 + (700 - 100 * ART_SCALE) / 2
 ART_DY = 150 + (750 - 100 * ART_SCALE) / 2
 

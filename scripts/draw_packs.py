@@ -6,9 +6,10 @@ Output: docs/reference/semiotic-icons-pack/{v1,v2}/{name}.svg
         (one filled path each, 100x100 viewBox, currentColor)
 Next:   scripts/build_pack_mono.py sets each master in a Cobb frame.
 
-The symbols follow the manner of the AIGA / U.S. DOT Symbol Signs (1974, 1979):
-solid silhouettes, plain geometry, one idea per sign. All shapes are drawn here
-from scratch; none are copied from that set. The rules:
+The symbols follow the manner of the AIGA / U.S. DOT Symbol Signs (1974, 1979) and
+the National Park Service map symbols: solid silhouettes, plain geometry, few heavy
+parts, one idea per sign. All shapes are drawn here from scratch; none are copied
+from those sets. The rules:
 
   Field    100 x 100, artwork inside 6..94, optically centred.
   Mass     Solid shapes first. A line is used only where the thing is a line.
@@ -140,8 +141,8 @@ def arrow_up():
 
 
 def lift_arrow(x):
-    """Small solid arrow for the two gravity signs."""
-    return add(rect(x - 4, 38, x + 4, 72), poly((x - 12, 43), (x + 12, 43), (x, 26)))
+    """Solid arrow for the two gravity signs."""
+    return add(rect(x - 7, 36, x + 7, 74), poly((x - 20, 40), (x + 20, 40), (x, 10)))
 
 
 def triangle():
@@ -192,11 +193,10 @@ def atmosphere():
 
 
 def comms():
-    handset = add(line("M40,14C10,28 10,72 40,86", 15),
-                  place(rect(30, 6, 48, 34, 3), turn=-24, about=(39, 20)),
-                  place(rect(30, 66, 48, 94, 3), turn=24, about=(39, 80)))
-    wedge = poly((40, 50), (110, -20), (110, 120))
-    waves = add(ring(40, 50, 32, 23), ring(40, 50, 50, 41))
+    handset = add(line("M42,15C16,24 16,76 42,85", 16),
+                  rect(30, 6, 49, 32, 2), rect(30, 68, 49, 94, 2))
+    wedge = poly((44, 50), (114, -20), (114, 120))
+    waves = add(ring(44, 50, 29, 19), ring(44, 50, 49, 39))
     return add(handset, clip(waves, wedge))
 
 
@@ -216,13 +216,12 @@ def electrical():
 
 
 def eva():
-    helmet = cut(rect(33, 5, 67, 36, 14), rect(39, 14, 61, 27, 6))
-    pack = rect(27, 40, 73, 46, (6, 6, 0, 0))
-    suit = add(pack, rect(18, 44, 82, 56, (10, 10, 0, 0)),
-               rect(18, 54, 29, 73, (0, 0, 5.5, 5.5)), rect(71, 54, 82, 73, (0, 0, 5.5, 5.5)),
-               rect(34, 44, 66, 72), rect(34, 66, 47.5, 95, (0, 0, 3, 3)),
-               rect(52.5, 66, 66, 95, (0, 0, 3, 3)))
-    return add(helmet, cut(suit, rect(41, 51, 59, 58)))
+    helmet = cut(rect(32, 5, 68, 35, 14), rect(39, 13, 61, 27, 6))
+    suit = add(rect(21, 39, 79, 54, (10, 10, 0, 0)),
+               rect(21, 50, 32, 72, (0, 0, 5, 5)), rect(68, 50, 79, 72, (0, 0, 5, 5)),
+               rect(36, 39, 64, 66), rect(36, 62, 47.5, 95), rect(52.5, 62, 64, 95),
+               rect(30, 88, 47.5, 95, (3, 0, 0, 0)), rect(52.5, 88, 70, 95, (0, 3, 0, 0)))
+    return add(helmet, cut(suit, rect(43, 47, 57, 55)))
 
 
 def fire():
@@ -252,9 +251,9 @@ def medbay():
 
 
 def no_gravity():
-    # Counterpart of gravity(): arrows reversed, the same figure off the floor.
-    return add(place(man(50, 6, 64), 0, 0, turn=24, about=(50, 38)), rect(8, 84, 92, 94),
-               lift_arrow(16), lift_arrow(84))
+    # Counterpart of gravity(): arrow reversed, the same figure off the floor.
+    return add(place(man(31, 6, 66), 0, 0, turn=24, about=(31, 39)), rect(6, 84, 94, 94),
+               lift_arrow(74))
 
 
 def oxygen():
@@ -321,10 +320,10 @@ def cargo():
 
 
 def coffee():
-    cup = add(rect(14, 38, 72, 80, (0, 0, 20, 20)),
-              cut(rect(60, 43, 92, 69, 13), rect(66, 51, 84, 61, 5)))
-    steam = [line(f"M{x},32C{x - 9},24 {x + 9},16 {x},7", FINE) for x in (29, 43, 57)]
-    return add(cup, rect(8, 85, 78, 94), *steam)
+    mug = add(rect(8, 38, 70, 94, (0, 0, 7, 7)),
+              cut(rect(60, 45, 94, 82, 8), rect(66, 55, 84, 72, 2)))
+    steam = [line(f"M{x + 4},31L{x - 4},23L{x + 4},15L{x - 4},7", FINE) for x in (21, 39, 57)]
+    return add(mug, *steam)
 
 
 def crew_quarters():
@@ -371,14 +370,15 @@ def flammable():
 
 
 def fuel():
-    pump = cut(rect(12, 8, 60, 84, (6, 6, 0, 0)), rect(22, 18, 50, 40))
-    hose = line("M58,52L66,52C70,52 72,54 72,58L72,74C72,86 88,86 88,74L88,36L72,20", FINE)
-    return add(pump, rect(6, 84, 66, 94), hose, rect(79.5, 34, 91.5, 52))
+    pump = cut(rect(10, 6, 60, 86, (7, 7, 0, 0)), rect(20, 17, 50, 40))
+    hose = line("M58,54L64,54C69,54 71,57 71,61L71,76C71,89 88,89 88,76L88,36L70,16", 8,
+                round_join=True)
+    return add(pump, rect(6, 84, 64, 94), hose)
 
 
 def gravity():
-    down = [place(lift_arrow(x), turn=180, about=(x, 49)) for x in (18, 82)]
-    return add(man(50, 6, 74), rect(8, 84, 92, 94), *down)
+    down = place(lift_arrow(74), turn=180, about=(74, 42))
+    return add(man(31, 6, 74), rect(6, 84, 94, 94), down)
 
 
 def high_voltage():
