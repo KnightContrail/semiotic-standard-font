@@ -197,7 +197,8 @@ and they looked weak beside Cobb's solid shapes in the same frame.
 - **Drawing rules:** solid silhouettes, one idea per sign, three line weights (12, 10, 7 on
   a 100-unit field), details cut out of the mass, 45° and 30/60° angles, and one standing
   human figure. The rules are listed at the top of the script.
-- **Own drawings:** the shapes are drawn from scratch and not copied from either set.
+- **Own drawings:** the shapes are drawn from scratch and not copied from either set. The high voltage arrow is
+  the exception (see the standards note below).
 - **Changed ideas**, where the old picture did not say its name: airlock is a hatch with a
   handwheel, atmosphere is moving air, comms is a handset, docking is a probe and port,
   oxygen is "O₂", water is a tap (a plain drop is already `ss-potable-water`), explosive is
@@ -210,7 +211,8 @@ and they looked weak beside Cobb's solid shapes in the same frame.
   because it tells people to wear one. These icons are not compliant chemical labels: those
   need a black symbol on white in a red diamond frame (29 CFR 1910.1200, Appendix C).
 - **Published standards set the idea where one exists:** high voltage is the zigzag arrow of
-  ISO 7010 W012 / IEC 60417-5036 (`ss-electrical` keeps the plain bolt), flammable is a flame
+  ISO 7010 W012 / IEC 60417-5036, in that symbol's own outline (`ss-electrical` keeps the
+  plain bolt), flammable is a flame
   on a line (W021), and the radiation trefoil uses the standard 1 : 1.5 : 5 radii. The
   drawings are ours and are not certified safety signs.
 - **Warning triangles** are kept for hazard, flammable and high voltage only.

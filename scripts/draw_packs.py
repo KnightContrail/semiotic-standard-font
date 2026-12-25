@@ -9,7 +9,8 @@ Next:   scripts/build_pack_mono.py sets each master in a Cobb frame.
 The symbols follow the manner of the AIGA / U.S. DOT Symbol Signs (1974, 1979) and
 the National Park Service map symbols: solid silhouettes, plain geometry, few heavy
 parts, one idea per sign. All shapes are drawn here from scratch; none are copied
-from those sets. The rules:
+from those sets. The high voltage arrow is the one exception: it follows the
+outline of its IEC symbol. The rules:
 
   Field    100 x 100, artwork inside 6..94, optically centred.
   Mass     Solid shapes first. A line is used only where the thing is a line.
@@ -388,10 +389,12 @@ def gravity():
 
 
 def high_voltage():
-    # ISO 7010 W012: the zigzag, double-angled arrow of IEC 60417-5036.
-    flash = poly((51, 27), (39, 53), (51, 50), (46, 65), (41, 63.5), (44.5, 79.5),
-                 (57, 69), (52, 67.3), (62, 42.5), (50, 45.5), (58, 27))
-    return cut(triangle(), flash)
+    # IEC 60417-5036, the arrow of ISO 7010 W012, in the standard's proportions.
+    # It is cut 0.5 wider all round so the narrow shaft holds at small sizes.
+    flash = poly((48.6, 26.5), (57.1, 26.5), (46.8, 50.4), (61.2, 42.2),
+                 (53.2, 71.2), (57.6, 68.8), (49.6, 80.5), (46.9, 66.9),
+                 (50.1, 70.9), (52.9, 50.4), (39.5, 57.5))
+    return cut(triangle(), grow(flash, 0.5))
 
 
 def laser():
